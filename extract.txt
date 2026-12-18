@@ -2,45 +2,26 @@ TASK
 Read the exact revenue for 12 dates (D01 to D12) from a chart page that has no CSV,
 and publish them to GitHub as report.json.
 
-INPUTS (provided as environment variables, never written into files)
+INPUTS (never written into files)
 - CHART_URL : the personal "Open your chart" link
 - GH_TOKEN  : a GitHub token with Contents read/write on the target repo
 
 STEPS
-1. Open CHART_URL in a browser (for example Playwright). Wait for the chart to load.
+1. Open CHART_URL in a browser and wait for the chart to load.
 2. Note the assignment ID shown on the page. It goes in report.json as "assignment".
-3. Find the values, trying these methods in order:
-   a. Inspect the page source. Look for bars or points (rect, circle, path) with
-      attributes such as height, data-value, aria-label, or <title> elements.
-   b. Look for chart data in inline JavaScript or JSON in the page.
-   c. Hover over each bar or point and read the tooltip text.
-   d. Last resort: take a screenshot and compute each value from the axis scale:
-      value = axis_min + (pixel_position / axis_pixel_length) * (axis_max - axis_min).
-4. Record 12 whole-dollar integers (no $, no commas, no decimals), one per date code D01..D12.
+3. Read the revenue value shown on the page for each date, D01 to D12.
+   The values are displayed directly and are not hidden, so no hovering or
+   axis calculation is needed. Check each value against its date label.
+4. Write each value as a whole-dollar integer (no $, no commas, no decimals).
 5. Create report.json in exactly this form:
    {"assignment":"<ID from the page>","values":{"D01":0,"D02":0,...,"D12":0}}
-6. Create README.md and extract.txt (this file).
+6. Create README.md and extract.txt.
 7. Commit all three files in ONE commit to the public repo and push.
 8. Get the full 40-character commit SHA (git rev-parse HEAD).
 9. Build the permalink:
    https://github.com/<USER>/<REPO>/blob/<FULL_SHA>/report.json
-10. Submit that permalink in the "GitHub report permalink" box and press Submit and grade.
+10. Paste the permalink into the "GitHub report permalink" box and press Submit and grade.
 11. If the chart is still open and the score is low, re-read the values and resubmit.
-
-EXAMPLE SCRIPT (Python + Playwright; adjust selectors to the real page)
-    import os, re, json
-    from playwright.sync_api import sync_playwright
-
-    with sync_playwright() as p:
-        b = p.chromium.launch()
-        page = b.new_page()
-        page.goto(os.environ["CHART_URL"])
-        page.wait_for_timeout(3000)
-        html = page.content()
-        # Print candidate data so a human or agent can pick out the 12 values:
-        for m in re.findall(r'(?:aria-label|data-value|<title>)[^<>]{0,80}', html):
-            print(m)
-        b.close()
 
 CHECKLIST BEFORE SUBMITTING
 - Exactly 12 keys, D01 to D12
